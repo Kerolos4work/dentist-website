@@ -79,9 +79,12 @@ The old project contains five real bookings. If they must be preserved, migrate 
 
 Use `dr.adel.yousry@gmail.com` for Supabase CLI and dashboard access to `udobxqnafphnzjprlbba`:
 
-```bash
-npx supabase logout
-npx supabase login
+1. Sign in at <https://supabase.com/dashboard/account/tokens> with that account.
+2. Create a personal access token and save it to `react-app/.supabase-access-token` (gitignored).
+3. Link the CLI:
+
+```powershell
+$env:SUPABASE_ACCESS_TOKEN = (Get-Content .supabase-access-token -Raw).Trim()
 npx supabase link --project-ref udobxqnafphnzjprlbba --yes
 ```
 
