@@ -148,20 +148,27 @@ export default function BookingForm({ config }: Props) {
     ) : null;
   }
 
-  // Google sign-in is optional. A signed-in patient gets name/email prefill and
-  // the Edge Function receives the session token automatically, so the booking
-  // is saved under that patient's account.
+  // Patient Google sign-in is required. The Edge Function receives the session
+  // token automatically, so the booking is saved under this patient's account.
   useEffect(() => {
     const supabase = getBrowserClient();
     if (!supabase) return;
 
     let active = true;
     void supabase.auth.getUser().then(({ data }) => {
-      if (!active || !data.user) return;
+      if (!active) return;
+      if (!data.user) {
+        setAuthUser(null);
+        return;
+      }
+
+      const metadata = data.user.user_metadata ?? {};
       const fullNameFromGoogle =
-        typeof data.user.user_metadata?.full_name === 'string'
-          ? data.user.user_metadata.full_name
-          : null;
+        typeof metadata.full_name === 'string'
+          ? metadata.full_name
+          : typeof metadata.name === 'string'
+            ? metadata.name
+            : null;
       setAuthUser({
         id: data.user.id,
         email: data.user.email ?? null,
@@ -184,7 +191,7 @@ export default function BookingForm({ config }: Props) {
   // schedule shown here are the ones enforced when the booking is inserted.
   useEffect(() => {
     const supabase = getBrowserClient();
-    if (!supabase || !date) {
+    if (!supabase || !date || !authUser) {
       setSessions([]);
       setSessionStart('');
       setSessionsLoading(false);
@@ -211,7 +218,7 @@ export default function BookingForm({ config }: Props) {
     return () => {
       active = false;
     };
-  }, [date, showError]);
+  }, [authUser, date, showError]);
 
   const needsPayment = config?.approval_mode === 'auto_after_payment';
   const availableProviders = [
@@ -244,6 +251,49 @@ export default function BookingForm({ config }: Props) {
     );
   }
 
+  if (!authUser) {
+    return (
+      <div className={styles.grid}>
+        <div
+          id="patient-google-sign-in"
+          className={`${styles.card} ${
+            errorField === 'patient-google-sign-in' ? styles.fieldGlow : ''
+          }`}
+          tabIndex={-1}
+        >
+          <h2 className={styles.cardTitle}>بيانات المريض</h2>
+          <p className={styles.cardNote}>
+            يجب تسجيل الدخول بـ Google لحجز موعد.
+          </p>
+          <GoogleSignInButton
+            audience="patient"
+            next="/appointments"
+            label="الدخول بـ Google للحجز"
+          />
+          {inlineError('patient-google-sign-in')}
+          {status && errorField !== 'patient-google-sign-in' ? (
+            <p
+              id="booking-error"
+              tabIndex={-1}
+              className={`${styles.message} ${styles.error} ${
+                errorField === 'booking-error' ? styles.messageGlow : ''
+              }`}
+            >
+              {status}
+            </p>
+          ) : null}
+        </div>
+
+        <aside className={`${styles.card} ${styles.summaryCard}`}>
+          <h2 className={styles.cardTitle}>ملخص</h2>
+          <p className={styles.cardNote}>
+            ستظهر بيانات الحجز بعد تسجيل الدخول.
+          </p>
+        </aside>
+      </div>
+    );
+  }
+
   const firstOfMonth = new Date(
     visibleMonth.getFullYear(),
     visibleMonth.getMonth(),
@@ -265,6 +315,10 @@ export default function BookingForm({ config }: Props) {
   async function submit() {
     if (confirmation) return;
 
+    if (!authUser) {
+      showError('يجب تسجيل الدخول بـ Google لحجز موعد.', 'patient-google-sign-in');
+      return;
+    }
     if (fullName.trim().length < 2) {
       showError('اكتب اسمك كاملًا.', 'fullName');
       return;
@@ -287,7 +341,10 @@ export default function BookingForm({ config }: Props) {
     }
 
     const supabase = getBrowserClient();
-    if (!supabase) return;
+    if (!supabase) {
+      showError('يجب تسجيل الدخول بـ Google لحجز موعد.', 'booking-error');
+      return;
+    }
 
     setBusy(true);
     setStatus('');
@@ -325,7 +382,12 @@ export default function BookingForm({ config }: Props) {
       date,
       sessionStart: shortTime(selectedSession.session_start),
       sessionEnd: shortTime(selectedSession.session_end),
-      status: booked.status === 'awaiting_payment' ? 'بانتظار الدفع' : 'مؤكد',
+      status:
+        booked.status === 'awaiting_payment'
+          ? 'بانتظار الدفع'
+          : booked.status === 'needs_review'
+            ? 'بانتظار تأكيد العيادة'
+            : 'مؤكد',
       paymentStatus:
         booked.paymentStatus === 'due_at_clinic' ? 'يدفع في العيادة' : 'جارٍ الدفع',
       queueNumber: booked.queueNumber ?? 1,
@@ -358,9 +420,7 @@ export default function BookingForm({ config }: Props) {
         </div>
 
         <p className={styles.cardNote}>
-          {authUser
-            ? 'تم حفظ الحجز في حسابك. يمكنك متابعته من صفحة مواعيدي.'
-            : 'احتفظ برقم الحجز، واستخدم الاسم ورقم الهاتف اللذين أدخلتهما عند الحجز.'}
+          تم حفظ الحجز في حسابك. يمكنك متابعته من صفحة مواعيدي.
         </p>
 
         <div className={styles.summary}>
@@ -413,26 +473,13 @@ export default function BookingForm({ config }: Props) {
       <div className={styles.card}>
         <h2 className={styles.cardTitle}>بيانات المريض</h2>
         <p className={styles.cardNote}>
-          لا تحتاج إلى حساب. نستخدم الاسم ورقم الهاتف لمتابعة حجزك وإلغائه.
+          ستُحفظ حجوزاتك في حساب Google. نستخدم الاسم ورقم الهاتف لمتابعة حجزك
+          وإلغائه.
         </p>
 
-        {authUser ? (
-          <p className={styles.message}>
-            ستُحفظ حجوزاتك تلقائيًا في حسابك. بياناتك هنا جاهزة للإرسال.
-          </p>
-        ) : (
-          <>
-            <p className={styles.cardNote}>
-              يمكنك الدخول بـ Google اختياريًا لحفظ حجوزاتك في حسابك.
-            </p>
-            <GoogleSignInButton
-              audience="patient"
-              next="/appointments"
-              label="الدخول بـ Google (اختياري)"
-              variant="ghost"
-            />
-          </>
-        )}
+        <p className={styles.message}>
+          ستُحفظ حجوزاتك تلقائيًا في حسابك. بياناتك هنا جاهزة للإرسال.
+        </p>
 
         {status ? (
           <p

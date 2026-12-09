@@ -69,6 +69,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: '#060809',
   colorScheme: 'dark',
+  viewportFit: 'cover',
 };
 
 const schema = {

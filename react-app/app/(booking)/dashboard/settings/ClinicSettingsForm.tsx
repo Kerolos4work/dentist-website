@@ -58,7 +58,7 @@ const layerLabels: Record<Layer, string> = {
 
 const fallback: DoctorSettings = {
   id: 'clinic',
-  approval_mode: 'pay_at_clinic_auto_confirmed',
+  approval_mode: 'payment_or_nurse',
   paymob_enabled: false,
   fawry_enabled: false,
   open_days: [],
@@ -838,11 +838,11 @@ export default function ClinicSettingsForm({
           <div className={styles.approval}>
             <button
               type="button"
-              className={form.approval_mode === 'pay_at_clinic_auto_confirmed' ? styles.approvalActive : ''}
-              aria-pressed={form.approval_mode === 'pay_at_clinic_auto_confirmed'}
-              onClick={() => patch('approval_mode', 'pay_at_clinic_auto_confirmed')}
+              className={form.approval_mode === 'payment_or_nurse' ? styles.approvalActive : ''}
+              aria-pressed={form.approval_mode === 'payment_or_nurse'}
+              onClick={() => patch('approval_mode', 'payment_or_nurse')}
             >
-              دفع في العيادة — تأكيد فوري
+              تأكيد من الممرضة أو الدفع الموثّق
             </button>
             <button
               type="button"

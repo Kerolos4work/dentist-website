@@ -805,8 +805,16 @@
     grid-template-columns: 1fr;
   }
 
+  .select,
+  .input,
+  .textarea {
+    font-size: 16px;
+  }
+
   .summaryCard {
-    position: static;
+    /* Keep the booking summary visible on single-column mobile layouts. */
+    position: sticky;
+    top: 88px;
   }
 
   .barInner {
@@ -823,6 +831,43 @@
   .providerRow,
   .sessionRow {
     grid-template-columns: 1fr;
+  }
+
+  .calendar {
+    padding: 10px;
+  }
+
+  .calendarGrid {
+    gap: 3px;
+  }
+
+  .calendarDay {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .calendarNav {
+    width: 44px;
+    height: 44px;
+  }
+
+  .calendarWeekday {
+    padding: 4px 0;
+    font-size: 10px;
+  }
+
+  .primary,
+  .ghost {
+    min-height: 44px;
+  }
+
+  .summaryRow {
+    flex-wrap: wrap;
+  }
+
+  .summaryRow b {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .footerInner {

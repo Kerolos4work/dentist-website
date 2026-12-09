@@ -7,12 +7,10 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const cors = { 'Access-Control-Allow-Origin': '*' };
-
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...cors, 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
   });
 }
 
@@ -40,7 +38,10 @@ async function hmacMatches(secret: string, message: string, expected: string) {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: cors });
+    return new Response('ok');
+  }
+  if (req.method !== 'POST') {
+    return json({ error: 'Method not allowed.' }, 405);
   }
 
   const provider = new URL(req.url).searchParams.get('provider');

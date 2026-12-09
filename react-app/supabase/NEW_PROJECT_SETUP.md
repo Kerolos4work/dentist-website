@@ -15,6 +15,7 @@ supabase/migrations/0003_guest_booking.sql
 supabase/migrations/0004_queue_booking.sql
 supabase/migrations/0006_guest_lookup_all.sql
 supabase/migrations/0007_patient_auth.sql
+supabase/migrations/0008_security_hardening.sql
 ```
 
 Skip `0005_dummy_sessions.sql`. Enter verified clinic sessions in `/dashboard/settings` instead.
@@ -22,7 +23,8 @@ Skip `0005_dummy_sessions.sql`. Enter verified clinic sessions in `/dashboard/se
 ## 2. Deploy Edge Functions
 
 ```bash
-npx supabase functions deploy create-booking payment-webhook release-expired-holds
+npx supabase functions deploy create-booking release-expired-holds
+npx supabase functions deploy payment-webhook --no-verify-jwt
 ```
 
 Set the project secrets with `npx supabase secrets set`:
@@ -37,6 +39,7 @@ FAWRY_MERCHANT_CODE
 FAWRY_SECRET_KEY
 FAWRY_HMAC_SECRET
 SITE_URL
+ALLOWED_ORIGINS
 ```
 
 ## 3. Configure Google Auth

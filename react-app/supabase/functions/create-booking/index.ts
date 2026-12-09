@@ -2,15 +2,46 @@
 // Secrets: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, PAYMOB_API_KEY,
 // PAYMOB_INTEGRATION_ID, FAWRY_MERCHANT_CODE, FAWRY_SECRET_KEY, SITE_URL.
 //
-// Guests book with a name and phone only. The client never sends a price:
-// the fee is fixed in the database at 300 EGP.
+// Patients book with a verified account. The client never sends a price or a
+// patient id; the fee is fixed in the database at 300 EGP.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const corsHeaders = 'authorization, x-client-info, apikey, content-type';
+
+function allowedOrigins(): string[] {
+  // Production can set a comma-separated ALLOWED_ORIGINS list. SITE_URL is a
+  // convenient single-origin fallback; local development uses localhost.
+  const raw =
+    Deno.env.get('ALLOWED_ORIGINS') ??
+    Deno.env.get('SITE_URL') ??
+    'http://localhost:3000';
+
+  return raw
+    .split(',')
+    .map((value) => value.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+}
+
+function withCors(request: Request, response: Response): Response {
+  const origin = request.headers.get('Origin')?.replace(/\/$/, '') ?? '';
+  const origins = allowedOrigins();
+  const allowOrigin = origins.includes(origin)
+    ? origin
+    : (origins[0] ?? 'http://localhost:3000');
+  const headers = new Headers(response.headers);
+
+  headers.set('Access-Control-Allow-Origin', allowOrigin);
+  headers.set('Access-Control-Allow-Headers', corsHeaders);
+  headers.set('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  headers.set('Vary', 'Origin');
+
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
 
 const serviceIds = new Set([
   'general-checkup',
@@ -40,7 +71,7 @@ type BookingBody = {
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...cors, 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
   });
 }
 
@@ -249,9 +280,12 @@ async function fawrySession(
   };
 }
 
-Deno.serve(async (req) => {
+async function handleBookingRequest(req: Request): Promise<Response> {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: cors });
+    return new Response('ok');
+  }
+  if (req.method !== 'POST') {
+    return json({ error: 'طلب غير صالح.' }, 405);
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
@@ -265,21 +299,57 @@ Deno.serve(async (req) => {
   });
 
   // supabase-js sends the signed-in patient's access token automatically.
-  // A guest request has no token and continues with the existing flow.
-  let patientId: string | null = null;
+  // Every appointment must belong to a verified patient account; guest
+  // creation is disabled. The patient id comes only from this verified token.
   const authHeader = req.headers.get('Authorization');
-  if (authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.slice(7).trim();
-    const { data, error } = token
-      ? await admin.auth.getUser(token)
-      : { data: { user: null }, error: null };
-    if (error || !data.user) {
-      return json(
-        { error: 'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.' },
-        401
-      );
+  if (!authHeader?.startsWith('Bearer ')) {
+    return json({ error: 'يجب تسجيل الدخول بـ Google لحجز موعد.' }, 401);
+  }
+
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    return json({ error: 'يجب تسجيل الدخول بـ Google لحجز موعد.' }, 401);
+  }
+
+  const { data: patient, error: patientAuthError } =
+    await admin.auth.getUser(token);
+  if (patientAuthError || !patient.user) {
+    return json(
+      { error: 'انتهت جلسة الدخول. سجّل الدخول مرة أخرى.' },
+      401
+    );
+  }
+  // The application offers Google sign-in. Do not let an unrelated verified
+  // account provider silently create clinic appointments through this endpoint.
+  const appMetadata = patient.user.app_metadata ?? {};
+  const authProvider = appMetadata.provider;
+  const identities = patient.user.identities ?? [];
+  const hasGoogleIdentity =
+    authProvider === 'google' ||
+    identities.some((identity) => identity.provider === 'google');
+  if (!hasGoogleIdentity) {
+    return json({ error: 'يجب تسجيل الدخول بـ Google لحجز موعد.' }, 403);
+  }
+
+  const patientId = patient.user.id;
+
+  // Bound attempts per verified patient in addition to database session quotas.
+  const { data: rateAllowed, error: rateLimitError } = await admin.rpc(
+    'consume_appointment_rate_limit',
+    {
+      p_key: `patient:${patientId}`,
+      p_limit: 30,
+      p_window_seconds: 600,
     }
-    patientId = data.user.id;
+  );
+  if (rateLimitError) {
+    return json({ error: 'إعدادات الخادم غير مكتملة.' }, 500);
+  }
+  if (!rateAllowed) {
+    return json(
+      { error: 'طلبات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.' },
+      429
+    );
   }
 
   let body: BookingBody;
@@ -431,4 +501,9 @@ Deno.serve(async (req) => {
       502
     );
   }
+}
+
+Deno.serve(async (req) => {
+  const response = await handleBookingRequest(req);
+  return withCors(req, response);
 });

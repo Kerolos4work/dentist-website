@@ -25,6 +25,8 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html,
@@ -123,7 +125,19 @@ a {
 
 @media (max-width: 760px) {
   body {
-    padding-bottom: 70px;
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+
+  /* Keep touch targets comfortable without changing desktop layouts. */
+  button {
+    min-height: 44px;
+  }
+
+  input,
+  select,
+  textarea {
+    /* Prevent mobile browsers from zooming when a field receives focus. */
+    font-size: 16px;
   }
 }
 

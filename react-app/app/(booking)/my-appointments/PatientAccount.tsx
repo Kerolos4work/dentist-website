@@ -245,8 +245,8 @@ export default function PatientAccount() {
       <div className={styles.card}>
         <h2 className={styles.cardTitle}>حساب المريض</h2>
         <p className={styles.cardNote}>
-          الدخول اختياري. سجّل الدخول بـ Google لمشاهدة حجوزاتك المرتبطة بحسابك،
-          أو تابع أي حجز برقمه ورقم الهاتف كما تفعل الآن.
+          يجب الدخول بـ Google لحجز موعد جديد. سجّل الدخول لمشاهدة حجوزاتك
+          المرتبطة بحسابك، أو ربط حجز سابق برقمه ورقم الهاتف.
         </p>
         <GoogleSignInButton
           audience="patient"

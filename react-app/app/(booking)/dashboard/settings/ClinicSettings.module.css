@@ -959,6 +959,21 @@
 }
 
 @media (max-width: 760px) {
+  .daySelect {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .dayToggle {
+    inline-size: 44px;
+    block-size: 44px;
+    min-block-size: 44px;
+  }
+
+  .providerButtons button {
+    min-block-size: 44px;
+  }
+
   .header {
     flex-direction: column;
   }
@@ -989,8 +1004,24 @@
     overflow-x: auto;
   }
 
-  .sessionEditor {
+  .sessionEditor,
+  .preview .sessionEditor {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .preview .sessionEditor input {
+    min-block-size: 44px;
+    font-size: 16px;
+  }
+
+  .preview .removeButton {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .policyCard input {
+    min-block-size: 44px;
+    font-size: 16px;
   }
 
   .approval {
@@ -1018,12 +1049,17 @@
 }
 
 @media (max-width: 480px) {
+  .sessionEditor,
+  .preview .sessionEditor {
+    grid-template-columns: 1fr;
+  }
+
   .calendarGrid {
     gap: 3px;
   }
 
   .calendarCell {
-    min-block-size: 30px;
+    min-block-size: 44px;
     font-size: 11px;
   }
 

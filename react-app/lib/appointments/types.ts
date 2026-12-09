@@ -1,6 +1,6 @@
 export type Role = 'patient' | 'nurse' | 'doctor' | 'admin';
 
-export type ApprovalMode = 'auto_after_payment' | 'pay_at_clinic_auto_confirmed';
+export type ApprovalMode = 'auto_after_payment' | 'payment_or_nurse';
 
 export type PaymentProvider = 'paymob' | 'fawry';
 
