@@ -1,0 +1,5 @@
+.shell {
+  min-height: 100vh;
+  background: #060809;
+  color: var(--text);
+}

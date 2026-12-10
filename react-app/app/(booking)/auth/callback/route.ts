@@ -19,7 +19,10 @@ function safeNext(value: string | null, audience: Audience) {
   }
 
   if (audience === 'staff') {
-    return value === '/admin' ? value : fallback;
+    const normalized = value.toLowerCase();
+    const isAdminPath = value === '/admin' || value.startsWith('/admin/');
+    const hasTraversal = normalized.includes('..') || normalized.includes('%2e');
+    return isAdminPath && !hasTraversal ? value : fallback;
   }
 
   return value === '/appointments' || value === '/my-appointments'

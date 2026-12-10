@@ -1,6 +1,8 @@
+import { cache } from 'react';
 import { getServerClient } from '@/lib/supabase/server';
 import type {
   Appointment,
+  AppointmentStatus,
   AvailableSession,
   BookingConfig,
   ClosedDate,
@@ -18,30 +20,34 @@ export type SessionContext = {
   profile: Profile | null;
 };
 
-export async function getSessionContext(): Promise<SessionContext> {
-  const supabase = await getServerClient();
-  if (!supabase) {
-    return { configured: false, userId: null, email: null, profile: null };
+// Layout and page both need the session; cache keeps this to one auth lookup
+// per server render pass.
+export const getSessionContext = cache(
+  async (): Promise<SessionContext> => {
+    const supabase = await getServerClient();
+    if (!supabase) {
+      return { configured: false, userId: null, email: null, profile: null };
+    }
+
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) {
+      return { configured: true, userId: null, email: null, profile: null };
+    }
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('id, role, full_name, phone, avatar_url')
+      .eq('id', data.user.id)
+      .maybeSingle();
+
+    return {
+      configured: true,
+      userId: data.user.id,
+      email: data.user.email ?? null,
+      profile: (profile as Profile | null) ?? null,
+    };
   }
-
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) {
-    return { configured: true, userId: null, email: null, profile: null };
-  }
-
-  const { data: profile } = await supabase
-    .from('profiles')
-    .select('id, role, full_name, phone, avatar_url')
-    .eq('id', data.user.id)
-    .maybeSingle();
-
-  return {
-    configured: true,
-    userId: data.user.id,
-    email: data.user.email ?? null,
-    profile: (profile as Profile | null) ?? null,
-  };
-}
+);
 
 export async function getBookingConfig(): Promise<BookingConfig | null> {
   const supabase = await getServerClient();
@@ -77,7 +83,17 @@ export async function getPatientAppointments(): Promise<GuestAppointment[]> {
   return (data as GuestAppointment[] | null) ?? [];
 }
 
-export async function getStaffAppointments(role: Role): Promise<Appointment[]> {
+export type StaffAppointmentOptions = {
+  from?: string;
+  to?: string;
+  statuses?: AppointmentStatus[];
+  limit?: number;
+};
+
+export async function getStaffAppointments(
+  role: Role,
+  options: StaffAppointmentOptions = {}
+): Promise<Appointment[]> {
   const supabase = await getServerClient();
   if (!supabase || !['nurse', 'doctor', 'admin'].includes(role)) return [];
 
@@ -86,10 +102,19 @@ export async function getStaffAppointments(role: Role): Promise<Appointment[]> {
     .select(clinicAppointmentColumns)
     .order('appointment_date', { ascending: true })
     .order('start_time', { ascending: true })
-    .limit(200);
+    .limit(options.limit ?? 200);
 
   if (role === 'doctor') {
     query = query.in('status', ['confirmed', 'arrived', 'completed']);
+  }
+  if (options.statuses?.length) {
+    query = query.in('status', options.statuses);
+  }
+  if (options.from) {
+    query = query.gte('appointment_date', options.from);
+  }
+  if (options.to) {
+    query = query.lte('appointment_date', options.to);
   }
 
   const { data } = await query;
