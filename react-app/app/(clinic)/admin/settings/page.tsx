@@ -1,15 +1,21 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getSessionContext } from '@/lib/appointments/data';
-import EmptyState from '../_components/EmptyState';
+import {
+  getClosedDates,
+  getDoctorSessions,
+  getDoctorSettings,
+  getSessionContext,
+} from '@/lib/appointments/data';
 import PageHeader from '../_components/PageHeader';
+import SettingsForm from '../_components/SettingsForm';
+import adminStyles from '../_components/admin.module.css';
 
 export const metadata: Metadata = {
   title: 'الإعدادات',
   description: 'سياسات الحجز وإعدادات الدفع.',
 };
 
-// Phase 1 placeholder. Phase 6 replaces this with the policies form.
 export default async function AdminSettingsPage() {
   const session = await getSessionContext();
   const role = session.profile?.role;
@@ -17,16 +23,28 @@ export default async function AdminSettingsPage() {
     notFound();
   }
 
+  const [settings, sessions, closedDates] = await Promise.all([
+    getDoctorSettings(),
+    getDoctorSessions(),
+    getClosedDates(),
+  ]);
+
   return (
     <>
       <PageHeader
         kicker="CLINIC / SETTINGS"
         title="الإعدادات"
-        lead="سياسات الحجز وطريقة التأكيد ومزودو الدفع."
+        lead="سياسات الحجز وطريقة التأكيد ومزودو الدفع. الجدول نفسه يُدار من صفحة الجدول."
+        actions={
+          <Link href="/admin/schedule" className={adminStyles.linkButton}>
+            تعديل الجدول
+          </Link>
+        }
       />
-      <EmptyState
-        title="إعدادات الحجز جاهزة للبناء"
-        hint="ستنقل هنا سياسات الحجز بشكل مستقل عن الجدول في المرحلة القادمة."
+      <SettingsForm
+        settings={settings}
+        sessions={sessions}
+        closedDates={closedDates}
       />
     </>
   );
