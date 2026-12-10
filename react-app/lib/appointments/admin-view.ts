@@ -101,3 +101,58 @@ export function weekLoad(items: Appointment[], today: string, days = 7) {
     ).length,
   }));
 }
+
+export type PatientIndexEntry = {
+  key: string;
+  patientId: string | null;
+  name: string;
+  phone: string;
+  visits: number;
+  lastVisit: string;
+  upcoming: number;
+  appointments: Appointment[];
+};
+
+function patientKey(appointment: Appointment) {
+  if (appointment.patient_id) return `id:${appointment.patient_id}`;
+  const digits = (appointment.patient_phone ?? '').replace(/\D/g, '');
+  return digits ? `phone:${digits}` : `ref:${appointment.booking_reference}`;
+}
+
+// Built only from appointments the role is already allowed to see. No new
+// query and no new table access is introduced by the patient directory.
+export function buildPatientIndex(
+  appointments: Appointment[],
+  profiles: Record<string, PatientProfile>
+): PatientIndexEntry[] {
+  const index = new Map<string, PatientIndexEntry>();
+
+  for (const appointment of appointments) {
+    const key = patientKey(appointment);
+    const entry = index.get(key) ?? {
+      key,
+      patientId: appointment.patient_id,
+      name: patientName(appointment, profiles),
+      phone: patientPhone(appointment, profiles),
+      visits: 0,
+      lastVisit: appointment.appointment_date,
+      upcoming: 0,
+      appointments: [],
+    };
+
+    entry.visits += 1;
+    entry.appointments.push(appointment);
+    if (activeStatuses.includes(appointment.status)) {
+      entry.upcoming += 1;
+    }
+    if (appointment.appointment_date > entry.lastVisit) {
+      entry.lastVisit = appointment.appointment_date;
+    }
+    index.set(key, entry);
+  }
+
+  return [...index.values()].map((entry) => ({
+    ...entry,
+    appointments: [...entry.appointments].sort((a, b) => byAppointmentTime(b, a)),
+  }));
+}

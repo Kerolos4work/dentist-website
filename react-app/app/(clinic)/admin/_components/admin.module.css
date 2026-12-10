@@ -811,3 +811,137 @@
     min-height: 44px;
   }
 }
+
+.patientList {
+  display: grid;
+  gap: 10px;
+}
+
+.patientCard {
+  border: 1px solid var(--line);
+  background: #090c0e;
+}
+
+.patientSummary {
+  position: relative;
+  display: grid;
+  grid-template-columns:
+    44px minmax(150px, 1.4fr) repeat(3, minmax(84px, 0.7fr))
+    20px;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.patientSummary::-webkit-details-marker {
+  display: none;
+}
+
+.patientSummary:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.patientAvatar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(45, 167, 196, 0.4);
+  background: rgba(45, 167, 196, 0.08);
+  color: var(--cyan-soft);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.patientIdentity {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.patientIdentity b {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.patientIdentity small {
+  color: var(--dim);
+  font-size: 11px;
+}
+
+.patientStat {
+  display: grid;
+  gap: 2px;
+}
+
+.patientStat small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.patientStat b {
+  color: var(--cyan-soft);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 19px;
+  font-weight: 400;
+}
+
+.patientHistory {
+  padding: 0 14px 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.historyRow {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 110px 120px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+}
+
+.historyRow:last-child {
+  border-bottom: 0;
+}
+
+.historyWhen,
+.historyRef {
+  color: var(--dim);
+}
+
+.historyService {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.historyActions {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .patientSummary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .patientIdentity {
+    flex: 1 1 160px;
+  }
+
+  .patientStat {
+    flex: 1 1 72px;
+  }
+
+  .historyRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .historyService,
+  .historyRef {
+    grid-column: 1 / -1;
+  }
+}
