@@ -26,7 +26,7 @@ export default function DevLoginForm() {
       return;
     }
 
-    router.push('/dashboard');
+    router.push('/admin');
     router.refresh();
   }
 

@@ -1,10 +1,10 @@
 .shell {
-  --v2-cyan: rgba(45, 167, 196, 0.14);
-  --v2-red: rgba(196, 37, 54, 0.1);
-  --v2-warning: rgba(224, 158, 46, 0.14);
-  --v2-warning-strong: #e0a23a;
-  --v2-line: rgba(244, 242, 236, 0.11);
-  --v2-line-strong: rgba(244, 242, 236, 0.24);
+  --schedule-cyan: rgba(45, 167, 196, 0.14);
+  --schedule-red: rgba(196, 37, 54, 0.1);
+  --schedule-warning: rgba(224, 158, 46, 0.14);
+  --schedule-warning-strong: #e0a23a;
+  --schedule-line: rgba(244, 242, 236, 0.11);
+  --schedule-line-strong: rgba(244, 242, 236, 0.24);
 
   display: grid;
   gap: 18px;
@@ -66,7 +66,7 @@
 .savedTag {
   padding: 5px 8px;
   border: 1px solid rgba(45, 167, 196, 0.4);
-  background: var(--v2-cyan);
+  background: var(--schedule-cyan);
   color: var(--cyan-soft);
   font-family: var(--font-anton), Impact, sans-serif;
   font-size: 10px;
@@ -77,7 +77,7 @@
   margin: 0;
   padding: 12px 16px;
   border-inline-start: 3px solid var(--cyan);
-  background: var(--v2-cyan);
+  background: var(--schedule-cyan);
   color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
@@ -85,7 +85,7 @@
 
 .statusError {
   border-inline-start-color: var(--red);
-  background: var(--v2-red);
+  background: var(--schedule-red);
   color: #ff9aa5;
 }
 
@@ -94,7 +94,7 @@
 .summaryBar {
   display: flex;
   flex-wrap: wrap;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #0b0e10;
 }
 
@@ -104,7 +104,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 12px 16px;
-  border-inline-end: 1px solid var(--v2-line);
+  border-inline-end: 1px solid var(--schedule-line);
 }
 
 .summaryBar small {
@@ -136,7 +136,7 @@
 .main {
   min-inline-size: 0;
   padding: 18px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #080b0c;
 }
 
@@ -156,7 +156,7 @@
 
 .section {
   padding-top: 12px;
-  border-top: 1px solid var(--v2-line);
+  border-top: 1px solid var(--schedule-line);
   scroll-margin-top: 104px;
 }
 
@@ -196,7 +196,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   padding: 8px 0 14px;
-  border-bottom: 1px solid var(--v2-line);
+  border-bottom: 1px solid var(--schedule-line);
   background: #080b0c;
 }
 
@@ -207,7 +207,7 @@
   gap: 10px;
   min-block-size: 58px;
   padding: 8px 12px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -222,7 +222,7 @@
   flex: none;
   inline-size: 24px;
   block-size: 24px;
-  border: 1px solid var(--v2-line-strong);
+  border: 1px solid var(--schedule-line-strong);
   color: var(--cyan-soft);
   font-family: var(--font-anton), Impact, sans-serif;
   font-size: 11px;
@@ -244,7 +244,7 @@
 
 .layerChipActive {
   border-color: var(--cyan-soft);
-  background: var(--v2-cyan);
+  background: var(--schedule-cyan);
 }
 
 .weekGrid {
@@ -259,7 +259,7 @@
   gap: 6px;
   min-block-size: 106px;
   padding: 10px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #0b0e10;
   cursor: pointer;
   transition: border-color 140ms ease, background 140ms ease, box-shadow 140ms ease, transform 140ms ease;
@@ -267,7 +267,7 @@
 
 .dayCard:hover {
   border-color: var(--cyan-soft);
-  background: linear-gradient(180deg, var(--v2-cyan), #0b0e10 72%);
+  background: linear-gradient(180deg, var(--schedule-cyan), #0b0e10 72%);
   box-shadow: 0 0 0 1px rgba(154, 217, 229, 0.18), 0 6px 18px rgba(0, 0, 0, 0.28);
   transform: translateY(-1px);
 }
@@ -278,7 +278,7 @@
 
 .dayCardOverride:hover {
   border-color: rgba(224, 158, 46, 0.7);
-  border-inline-start-color: var(--v2-warning-strong);
+  border-inline-start-color: var(--schedule-warning-strong);
   background: linear-gradient(to left, rgba(224, 158, 46, 0.22), #0b0e10 70%);
   box-shadow: 0 0 0 1px rgba(224, 158, 46, 0.2), 0 6px 18px rgba(0, 0, 0, 0.28);
 }
@@ -289,12 +289,12 @@
 }
 
 .dayCardOverride {
-  border-inline-start: 3px solid var(--v2-warning-strong);
-  background: linear-gradient(to left, var(--v2-warning), transparent 55%);
+  border-inline-start: 3px solid var(--schedule-warning-strong);
+  background: linear-gradient(to left, var(--schedule-warning), transparent 55%);
 }
 
 .dayCardOverride .sessionChip {
-  background: var(--v2-warning);
+  background: var(--schedule-warning);
   color: #ffd08a;
 }
 
@@ -334,7 +334,7 @@
   block-size: 22px;
   min-block-size: 22px;
   padding: 0;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   border-radius: 2px;
   background: transparent;
   font: inherit;
@@ -346,13 +346,13 @@
 
 .dayToggleOn {
   border-color: rgba(45, 167, 196, 0.45);
-  background: var(--v2-cyan);
+  background: var(--schedule-cyan);
   color: var(--cyan-soft);
 }
 
 .dayToggleOff {
   border-color: rgba(196, 37, 54, 0.5);
-  background: var(--v2-red);
+  background: var(--schedule-red);
   color: #ff9aa5;
 }
 
@@ -360,7 +360,7 @@
   align-self: flex-start;
   padding: 1px 6px;
   border: 1px solid rgba(224, 158, 46, 0.55);
-  background: var(--v2-warning);
+  background: var(--schedule-warning);
   color: #ffd08a;
   font-size: 9px;
   font-style: normal;
@@ -373,7 +373,7 @@
   flex-direction: column;
   gap: 2px;
   padding: 6px 8px;
-  background: var(--v2-cyan);
+  background: var(--schedule-cyan);
   color: var(--cyan-soft);
   font-size: 11px;
 }
@@ -391,12 +391,12 @@
 .editorCard {
   min-inline-size: 0;
   padding: 14px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #0b0e10;
 }
 
 .editorCardDate {
-  border-top: 2px solid var(--v2-warning-strong);
+  border-top: 2px solid var(--schedule-warning-strong);
 }
 
 .editorHead {
@@ -417,7 +417,7 @@
   flex: none;
   padding: 6px 10px;
   border: 1px solid var(--cyan);
-  background: var(--v2-cyan);
+  background: var(--schedule-cyan);
   color: var(--cyan-soft);
   font: inherit;
   font-size: 11px;
@@ -432,7 +432,7 @@
   align-items: end;
   padding: 10px;
   margin-bottom: 8px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #080b0c;
 }
 
@@ -448,7 +448,7 @@
   inline-size: 100%;
   min-block-size: 38px;
   padding: 0 6px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #0b0e10;
   color: var(--text);
   font: inherit;
@@ -486,7 +486,7 @@
   gap: 10px;
   margin-top: 12px;
   padding: 12px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
 }
 
 .dateAction b {
@@ -506,7 +506,7 @@
 
 .dateAction button:hover,
 .dateDetail > button:hover {
-  background: var(--v2-red);
+  background: var(--schedule-red);
 }
 
 /* Step 2 — calendar */
@@ -533,7 +533,7 @@
 .monthNav button {
   min-block-size: 36px;
   padding: 0 12px;
-  border: 1px solid var(--v2-line-strong);
+  border: 1px solid var(--schedule-line-strong);
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -569,7 +569,7 @@
 .calendarCell {
   aspect-ratio: 1;
   min-block-size: 38px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -584,13 +584,13 @@
 
 .calendarClosed {
   border-color: rgba(196, 37, 54, 0.5);
-  background: var(--v2-red);
+  background: var(--schedule-red);
   color: #ff9aa5;
 }
 
 .calendarSpecial {
   border-color: rgba(224, 158, 46, 0.7);
-  background: var(--v2-warning);
+  background: var(--schedule-warning);
 }
 
 .calendarSelected {
@@ -625,7 +625,7 @@
 }
 
 .legendSpecial {
-  background: var(--v2-warning-strong);
+  background: var(--schedule-warning-strong);
 }
 
 .legendSelected {
@@ -635,7 +635,7 @@
 .dateDetail {
   margin-top: 16px;
   padding: 14px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #0b0e10;
 }
 
@@ -662,7 +662,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--v2-line);
+  border-bottom: 1px solid var(--schedule-line);
   font-size: 12px;
 }
 
@@ -674,7 +674,7 @@
 
 .policiesSection {
   padding: 18px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #080b0c;
 }
 
@@ -689,7 +689,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 14px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #0b0e10;
 }
 
@@ -702,7 +702,7 @@
   inline-size: 100%;
   min-block-size: 42px;
   padding: 0 10px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #080b0c;
   color: var(--text);
   font: inherit;
@@ -717,7 +717,7 @@
 .approvalCard {
   margin-top: 16px;
   padding: 14px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: #0b0e10;
 }
 
@@ -730,7 +730,7 @@
 .approval button {
   min-block-size: 44px;
   padding: 0 12px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -740,7 +740,7 @@
 
 .approvalActive {
   border-color: var(--cyan-soft) !important;
-  background: var(--v2-cyan) !important;
+  background: var(--schedule-cyan) !important;
   color: var(--text) !important;
 }
 
@@ -751,7 +751,7 @@
   gap: 12px;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid var(--v2-line);
+  border-top: 1px solid var(--schedule-line);
 }
 
 .providerToggles > span {
@@ -769,7 +769,7 @@
 .providerButtons button {
   min-block-size: 36px;
   padding: 0 12px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -796,7 +796,7 @@
   top: 96px;
   min-inline-size: 0;
   padding: 18px;
-  border: 1px solid var(--v2-line);
+  border: 1px solid var(--schedule-line);
   border-top: 3px solid var(--cyan);
   background: #0b0e10;
 }
@@ -804,7 +804,7 @@
 .previewEditor {
   margin-bottom: 18px;
   padding-bottom: 18px;
-  border-bottom: 1px solid var(--v2-line-strong);
+  border-bottom: 1px solid var(--schedule-line-strong);
 }
 
 .preview .editorCard {
@@ -837,14 +837,14 @@
   display: inline-block;
   margin-bottom: 14px;
   padding: 4px 8px;
-  background: var(--v2-cyan);
+  background: var(--schedule-cyan);
   color: var(--cyan-soft);
   font-size: 11px;
 }
 
 .previewSession {
   padding: 10px 0;
-  border-bottom: 1px solid var(--v2-line);
+  border-bottom: 1px solid var(--schedule-line);
 }
 
 .timeline {
@@ -923,7 +923,7 @@
 }
 
 .resetButton {
-  border: 1px solid var(--v2-line-strong);
+  border: 1px solid var(--schedule-line-strong);
   background: transparent;
   color: var(--muted);
 }

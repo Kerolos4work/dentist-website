@@ -19,7 +19,7 @@ supabase/migrations/0008_security_hardening.sql
 supabase/migrations/0009_data_isolation.sql
 ```
 
-Skip `0005_dummy_sessions.sql`. Enter verified clinic sessions in `/dashboard/settings` instead.
+Skip `0005_dummy_sessions.sql`. Enter verified clinic sessions in `/admin/schedule` instead.
 
 ## 2. Deploy Edge Functions
 
