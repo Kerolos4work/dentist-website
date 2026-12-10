@@ -13,13 +13,13 @@ function audienceFor(value: string | null): Audience {
 }
 
 function safeNext(value: string | null, audience: Audience) {
-  const fallback = audience === 'staff' ? '/dashboard' : '/my-appointments';
+  const fallback = audience === 'staff' ? '/admin' : '/my-appointments';
   if (!value || !value.startsWith('/') || value.startsWith('//')) {
     return fallback;
   }
 
   if (audience === 'staff') {
-    return value.startsWith('/dashboard') ? value : fallback;
+    return value === '/admin' ? value : fallback;
   }
 
   return value === '/appointments' || value === '/my-appointments'
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
   const audience = audienceFor(incoming.searchParams.get('audience'));
   const next = safeNext(incoming.searchParams.get('next'), audience);
   const authError =
-    audience === 'staff' ? '/dashboard?error=auth' : '/my-appointments?error=auth';
+    audience === 'staff' ? '/admin?error=auth' : '/my-appointments?error=auth';
 
   if (!code || !isSupabaseConfigured()) {
     return NextResponse.redirect(new URL(authError, request.url));
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
 
     if (!domainAllowed || !roleAllowed) {
       return NextResponse.redirect(
-        new URL('/dashboard?error=forbidden', request.url)
+        new URL('/admin?error=forbidden', request.url)
       );
     }
   }

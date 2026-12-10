@@ -6,6 +6,7 @@ import type {
   ClosedDate,
   DoctorSession,
   DoctorSettings,
+  GuestAppointment,
   Profile,
   Role,
 } from './types';
@@ -57,23 +58,23 @@ export async function getBookingConfig(): Promise<BookingConfig | null> {
   return (data as BookingConfig | null) ?? null;
 }
 
-const appointmentColumns =
+const patientAppointmentColumns =
+  'id, booking_reference, service_id, service_label, fee_amount, currency, appointment_date, start_time, end_time, queue_number, expected_wait_minutes, doctor_arrival_time, status, payment_provider, payment_status, patient_name, patient_phone, patient_note, created_at';
+
+const clinicAppointmentColumns =
   'id, patient_id, patient_name, patient_phone, patient_email, booking_reference, service_id, service_label, fee_amount, currency, appointment_date, start_time, end_time, queue_number, expected_wait_minutes, doctor_arrival_time, status, payment_provider, payment_status, payment_reference, patient_note, nurse_note, reviewed_by, reviewed_at, checked_in_at, created_at';
 
-export async function getPatientAppointments(
-  patientId: string
-): Promise<Appointment[]> {
+export async function getPatientAppointments(): Promise<GuestAppointment[]> {
   const supabase = await getServerClient();
   if (!supabase) return [];
 
   const { data } = await supabase
-    .from('appointments')
-    .select(appointmentColumns)
-    .eq('patient_id', patientId)
+    .from('patient_appointments')
+    .select(patientAppointmentColumns)
     .order('appointment_date', { ascending: false })
     .limit(50);
 
-  return (data as Appointment[] | null) ?? [];
+  return (data as GuestAppointment[] | null) ?? [];
 }
 
 export async function getStaffAppointments(role: Role): Promise<Appointment[]> {
@@ -81,8 +82,8 @@ export async function getStaffAppointments(role: Role): Promise<Appointment[]> {
   if (!supabase || !['nurse', 'doctor', 'admin'].includes(role)) return [];
 
   let query = supabase
-    .from('appointments')
-    .select(appointmentColumns)
+    .from('clinic_appointments')
+    .select(clinicAppointmentColumns)
     .order('appointment_date', { ascending: true })
     .order('start_time', { ascending: true })
     .limit(200);

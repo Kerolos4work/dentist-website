@@ -9,11 +9,12 @@ import styles from '../../booking.module.css';
 type Props = {
   id: string;
   mode: 'review' | 'arrival';
+  initialNote?: string | null;
 };
 
-export default function NurseActions({ id, mode }: Props) {
+export default function NurseActions({ id, mode, initialNote }: Props) {
   const router = useRouter();
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(initialNote ?? '');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -25,10 +26,10 @@ export default function NurseActions({ id, mode }: Props) {
     if (!supabase) return;
     setBusy(true);
     setStatus('');
-    const { error } = await supabase
-      .from('appointments')
-      .update(patch)
-      .eq('id', id);
+    const { error } = await supabase.rpc('clinic_update_appointment', {
+      p_appointment_id: id,
+      p_patch: patch,
+    });
     setStatus(error ? error.message : 'تم الحفظ.');
     setBusy(false);
     if (!error) router.refresh();

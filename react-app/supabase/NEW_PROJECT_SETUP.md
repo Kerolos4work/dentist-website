@@ -16,6 +16,7 @@ supabase/migrations/0004_queue_booking.sql
 supabase/migrations/0006_guest_lookup_all.sql
 supabase/migrations/0007_patient_auth.sql
 supabase/migrations/0008_security_hardening.sql
+supabase/migrations/0009_data_isolation.sql
 ```
 
 Skip `0005_dummy_sessions.sql`. Enter verified clinic sessions in `/dashboard/settings` instead.

@@ -110,7 +110,7 @@ export default function PatientAccount() {
       if (!supabase) return;
 
       const { data, error } = await supabase
-        .from('appointments')
+        .from('patient_appointments')
         .select(
           'id, booking_reference, service_label, appointment_date, start_time, end_time, queue_number, expected_wait_minutes, doctor_arrival_time, status, payment_status, payment_provider, fee_amount, currency, patient_name, patient_phone, patient_note, created_at'
         )

@@ -12,7 +12,6 @@ type HeaderProps = {
 const bookingNav = [
   { href: '/appointments', label: 'حجز موعد' },
   { href: '/my-appointments', label: 'مواعيدي' },
-  { href: '/dashboard', label: 'لوحة التحكم' },
 ];
 
 export default function Header({ booking = false }: HeaderProps) {

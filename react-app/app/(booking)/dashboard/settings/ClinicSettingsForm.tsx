@@ -444,8 +444,8 @@ export default function ClinicSettingsForm({
           </p>
         </div>
         <div className={styles.headerActions}>
-          <Link href="/dashboard/doctor" className={styles.textLink}>
-            ← لوحة الطبيب
+          <Link href="/admin" className={styles.textLink}>
+            ← لوحة العيادة
           </Link>
           <span className={styles.savedTag}>متصل مباشرة</span>
         </div>
