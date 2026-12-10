@@ -549,3 +549,265 @@
     min-height: 44px;
   }
 }
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.filterTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.filterTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.filterTab:hover {
+  border-color: var(--cyan-soft);
+  color: var(--text);
+}
+
+.filterTabActive {
+  border-color: var(--cyan);
+  background: rgba(45, 167, 196, 0.1);
+  color: var(--text);
+}
+
+.countBadge {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  color: var(--cyan-soft);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.searchForm {
+  display: flex;
+  gap: 6px;
+  min-width: min(100%, 340px);
+}
+
+.searchInput {
+  min-width: 0;
+  flex: 1;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  background: #060809;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.searchButton {
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 1px solid var(--red);
+  background: var(--red);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dateNote {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.dateNote a {
+  color: var(--cyan-soft);
+  text-decoration: underline;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+}
+
+.tableHead,
+.rowSummary {
+  display: grid;
+  grid-template-columns:
+    88px minmax(140px, 1.1fr) minmax(110px, 0.9fr) minmax(120px, 1fr)
+    100px 100px 24px;
+  gap: 12px;
+  align-items: center;
+}
+
+.tableHead {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #080b0d;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.tableBody {
+  display: grid;
+}
+
+.tableRow {
+  border-bottom: 1px solid var(--line);
+  background: #090c0e;
+}
+
+.tableRow:last-child {
+  border-bottom: 0;
+}
+
+.rowSummary {
+  position: relative;
+  padding: 12px 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.rowSummary::-webkit-details-marker {
+  display: none;
+}
+
+.rowSummary:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.rowSummary > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cellTime,
+.cellPatient {
+  display: grid;
+  gap: 1px;
+}
+
+.cellTime b {
+  color: var(--cyan-soft);
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.cellTime small,
+.cellPatient small {
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.cellPatient b {
+  font-size: 13px;
+}
+
+.cellService,
+.cellRef,
+.cellPayment {
+  font-size: 12px;
+}
+
+.expandHint {
+  color: var(--cyan-soft);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.tableRow[open] .expandHint {
+  transform: rotate(90deg);
+}
+
+.rowDetails {
+  padding: 0 14px 16px;
+  border-top: 1px dashed var(--line);
+}
+
+.detailGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px 20px;
+  margin-top: 14px;
+}
+
+.detailItem {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+}
+
+.detailItem span {
+  color: var(--muted);
+}
+
+.detailItem b {
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.detailNote {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.rowActionBar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 900px) {
+  .tableHead {
+    display: none;
+  }
+
+  .rowSummary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .cellTime {
+    grid-column: 1 / -1;
+    padding-inline-end: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .expandHint {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .searchForm {
+    min-width: 100%;
+  }
+
+  .searchInput,
+  .searchButton {
+    min-height: 44px;
+  }
+}
